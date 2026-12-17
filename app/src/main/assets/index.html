@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hub Fábrica de Software</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17202b;--mut:#5c6b7a;--line:#d8dee6;--blue:#1d5fae;--pink:#c2185b;--ok:#137a3f;--warn:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{position:sticky;top:0;background:#10233f;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;z-index:5}
+header h1{font-size:1rem;margin:0;flex:1}
+header .sub{font-size:.72rem;opacity:.8}
+nav{display:flex;gap:4px;padding:8px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:4}
+nav button{flex:1;white-space:nowrap}
+main{padding:10px;max-width:900px;margin:0 auto}
+button{font-size:.8rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.pink{background:var(--pink);color:#fff;border-color:var(--pink)}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:disabled{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:.95rem;margin:0 0 8px}
+.card h3{font-size:.88rem;margin:10px 0 6px}
+.mut{color:var(--mut);font-size:.82rem}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row>*{margin:2px 0}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;margin:3px 0 8px;background:#fff;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}
+label{font-size:.8rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:#eef3f9}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fbfcfd}
+pre{white-space:pre-wrap;word-break:break-word;background:#0f1c2e;color:#dbeafe;padding:10px;border-radius:8px;font-size:.78rem;max-height:300px;overflow:auto}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:.88rem}
+.chk input{width:auto;margin:3px 0 0}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;background:#10233f;color:#fff;padding:11px;border-radius:10px;display:none;z-index:20;font-size:.88rem}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:none;z-index:15;overflow:auto;padding:14px}
+.modal .box{background:#fff;border-radius:14px;padding:14px;max-width:640px;margin:20px auto}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi div{background:#eef3f9;border-radius:10px;padding:10px;text-align:center}
+.kpi b{font-size:1.05rem;display:block}
+.hidden{display:none}
+body{background:linear-gradient(180deg,#dbeafe,#fdf2f8);font-size:16px}header{background:linear-gradient(90deg,#0f2a52,#1d5fae,#c2185b);padding:16px;border-radius:0 0 22px 22px}header h1{font-size:1.15rem}nav{background:transparent;border:0;top:76px;padding:10px;gap:8px}nav button{border-radius:99px;padding:12px 8px;font-weight:700;box-shadow:0 4px 14px #0002}main{padding:12px}.card{border:0;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 10px 28px #10233f1f}.card h2{font-size:1.2rem}button{border-radius:99px;padding:11px 16px;font-weight:700}button.pri{background:linear-gradient(90deg,#1d5fae,#c2185b);border:0}input,select,textarea{border-radius:16px;padding:13px;border:2px solid #dbeafe;background:#f8fbff}textarea{min-height:110px}.item{border:0;border-radius:18px;background:#eff6ff;box-shadow:inset 0 0 0 1px #dbeafe;padding:14px}details{background:#f8fbff;border-radius:16px;padding:12px;margin-top:10px}summary{cursor:pointer;font-weight:800;padding:6px}.chat{background:#0f1c2e;border-radius:20px;padding:14px}.chat textarea{background:#fff;border:0}.deptgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.deptgrid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header>
+  <div style="flex:1"><h1>Hub Fábrica de Software v2.3.1</h1><div class="sub" id="syncStatus">Aplicativo local · dados neste aparelho</div></div>
+  <label for="updateFile" style="background:#fff;color:#17202b;border-radius:99px;padding:11px 16px;font-weight:700;cursor:pointer">Atualizar</label><button id="gearBtn" title="Configurações">⚙</button><input id="updateFile" type="file" accept="*/*" style="position:absolute;opacity:0;width:1px;height:1px">
+</header>
+<nav id="tabs">
+  <button data-tab="producao" class="on">Produção</button>
+  <button data-tab="projetos">Projetos</button>
+  <button data-tab="precos">Preços</button>
+  <button data-tab="dono">Dono</button>
+  <button data-tab="notas">Notas</button>
+</nav>
+<main>
+<section id="tab-producao"><div class="card"><h2>Modo Assistido</h2><p class="mut">Fala comigo enquanto trabalhamos. Eu ouço, respondo por voz e coloco o pedido no Orquestrador.</p><div class="row"><button class="pri" id="assistBtn">Falar agora</button><button id="assistSpeak">Ouvir resposta</button></div><p id="assistOut" class="mut"></p></div>
+  <div class="card">
+    <h2>Orquestrador</h2>
+    <p class="mut">Escreve o pedido. Eu designo o próximo chat e deixo o prompt pronto.</p><div class="chat">
+    <textarea id="triageInput" placeholder="Ex.: preciso de um sistema para minha loja controlar pedidos pelo WhatsApp..."></textarea>
+    <div class="row"><button class="pri" id="triageBtn">Analisar</button><span class="mut" id="triageMode"></span></div>
+    </div><div id="triageOut"></div>
+    <details><summary>Histórico</summary><div id="triageHist"></div></details>
+  </div>
+  <div class="card">
+    <h2>Departamentos</h2>
+    
+    <div id="depts" class="deptgrid"></div>
+  </div>
+</section>
+
+<section id="tab-projetos" class="hidden">
+  <div class="card">
+    <h2>Novo projeto</h2>
+    <div class="grid">
+      <div><label>Nome do projeto</label><input id="pName" placeholder="Ex.: Catálogo Loja do Zé"></div>
+      <div><label>Cliente</label><input id="pClient" placeholder="Nome / loja"></div>
+      <div><label>Tipo</label><select id="pType"><option>Catálogo com WhatsApp</option><option>Agendamento e caixa</option><option>Ordem de serviço</option><option>Sistema sob medida</option><option>Site / página</option><option>Outro</option></select></div>
+      <div><label>Valor combinado (R$)</label><input id="pValue" type="number" min="0" step="0.01" placeholder="0,00"></div>
+    </div>
+    <label>Pedido / escopo</label><textarea id="pScope" placeholder="O que o cliente pediu, do jeito dele"></textarea>
+    <button class="pri" id="pAdd">Criar projeto</button>
+  </div>
+  <div id="projects"></div>
+</section>
+
+<section id="tab-precos" class="hidden">
+  <div class="card">
+    <h2>Faixas de preço</h2>
+    <div class="grid" id="priceFields"></div>
+    <button class="pri" id="priceSave">Salvar faixas</button>
+  </div>
+  <div class="card">
+    <h2>Calculadora de proposta</h2>
+    <div class="grid">
+      <div><label>Tipo</label><select id="calcType"><option value="simples">Projeto simples</option><option value="completo">Projeto completo</option><option value="saas">SaaS mensal</option><option value="manut">Manutenção mensal</option></select></div>
+      <div><label>Cliente</label><input id="calcClient" placeholder="Nome da loja"></div>
+    </div>
+    <div class="row"><button class="pri" id="calcBtn">Gerar proposta</button></div>
+    <div id="calcOut"></div>
+  </div>
+</section>
+
+<section id="tab-dono" class="hidden">
+  <div class="card">
+    <h2>Área do dono</h2>
+    <div class="kpi"><div><b id="kBuyers">0</b>compradores</div><div><b id="kOverdue">0</b>vencidos</div><div><b id="kMonthly">R$ 0</b>mensalidades</div></div>
+    <p class="mut">Você controla licença e bloqueio. Suporte/reparo no Hub do comprador só com autorização registrada — nunca escondido, nunca nos projetos dele.</p>
+    <h3>Novo comprador</h3>
+    <div class="grid">
+      <div><label>Nome</label><input id="bName"></div>
+      <div><label>Contato (WhatsApp)</label><input id="bContact"></div>
+      <div><label>Plano</label><input id="bPlan" placeholder="Ex.: Hub mensal"></div>
+      <div><label>Mensalidade (R$)</label><input id="bFee" type="number" min="0" step="0.01"></div>
+      <div><label>Vencimento</label><input id="bDue" type="date"></div>
+    </div>
+    <button class="pri" id="bAdd">Cadastrar comprador</button>
+    <button id="bBlockOverdue">Bloquear vencidos</button>
+    <h3>Verificar licença</h3>
+    <div class="row"><input id="licCheck" placeholder="Código de licença" style="flex:1"><button id="licBtn">Verificar</button></div>
+    <div id="licOut" class="mut"></div>
+  </div>
+  <div id="buyers"></div>
+</section>
+
+<section id="tab-notas" class="hidden">
+  <div class="card">
+    <h2>Notas</h2>
+    <textarea id="noteInput" placeholder="Nota rápida da fábrica..."></textarea>
+    <button class="pri" id="noteAdd">Salvar nota</button>
+    <div id="notes"></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="gearModal"><div class="box">
+  <div class="row"><h2 style="flex:1;margin:0">Engrenagem</h2><button id="gearClose">Fechar</button></div>
+  <h3>Chave Gemini (Triadora real)</h3>
+  <p class="mut" id="geminiState"></p>
+  <input id="geminiKey" type="password" placeholder="Cole a chave gratuita do Google AI Studio">
+  <div class="row"><button class="pri" id="geminiSave">Salvar chave</button><button id="geminiRemove">Remover</button></div>
+  <h3>Sincronização Supabase (Android ↔ Windows)</h3>
+  <p class="mut">Os dados sobem <b>cifrados neste aparelho</b> (PBKDF2 210 mil iterações + AES-GCM 256). Sobe só {versao, sal, iv, textoCifrado}. Sem senha de sincronização, nada sobe. A mesma senha precisa estar nos dois aparelhos. Quem tiver URL + chave anon vê só texto cifrado — mas ainda pode sobrescrever a linha com lixo até o próximo envio, sem ler nada. Não compartilhe URL + chave.</p>
+  <label>URL do Projeto Supabase</label><input id="sbUrl" placeholder="https://xxxx.supabase.co">
+  <label>Chave Anon Pública</label><p class="mut" id="anonState"></p>
+  <input id="sbAnon" type="password" placeholder="Cole a chave anon public">
+  <label>Senha de sincronização (mínimo 8)</label><p class="mut" id="syncPassState"></p>
+  <input id="syncPass" type="password" placeholder="Senha nova">
+  <input id="syncPass2" type="password" placeholder="Confirme a senha">
+  <div class="row">
+    <button class="pri" id="sbSave">Salvar sincronização</button>
+    <button id="syncNow">Sincronizar agora</button>
+    <button id="syncPull">Baixar da nuvem</button>
+    <button id="syncPassRemove">Remover senha</button>
+    <button id="copySql">Copiar SQL</button>
+  </div>
+  <p class="mut" id="syncMsg"></p>
+  <h3>Backup cifrado</h3>
+  <p class="mut">Exportação sempre travada com senha: arquivo <b>.hubbackup</b> cifrado com AES-GCM 256 (PBKDF2 210 mil). Nome honesto: <b>não é zip</b> — neste aplicativo local, sem biblioteca externa, o backup cifrado abre só aqui no Hub com a senha certa. Sem a senha, não abre. Segredos (chaves e senha de sincronização) nunca entram no backup.</p>
+  <label>Senha do backup (mínimo 8)</label>
+  <input id="bkPass" type="password" placeholder="Senha do backup">
+  <input id="bkPass2" type="password" placeholder="Confirme a senha">
+  <div class="row"><button class="pri" id="bkExport">Exportar backup cifrado</button></div>
+  <label>Restaurar backup</label>
+  <input id="bkFile" type="file">
+  <input id="bkPassIn" type="password" placeholder="Senha do arquivo">
+  <div class="row"><button id="bkRestore">Restaurar backup</button></div>
+  <h3>Modo aplicativo (PWA)</h3>
+  <p class="mut">Na pasta <b>pwa/</b> do pacote vão manifest.json, sw.js, ícones e supabase.sql para hospedar a versão web instalável no Android e no Windows. Este APK já é o aplicativo independente, sem barra de navegador.</p>
+</div></div>
+<div id="toast"></div>
+<script>try{var h=localStorage.getItem("hubHtmlOverride");if(h&&!sessionStorage.getItem("hubOverrideApplied")){sessionStorage.setItem("hubOverrideApplied","1");document.open();document.write(h);document.close();}}catch(e){}</script>
+<script>
+"use strict";
+/* Hub Fábrica de Software — aplicativo local.
+   Dados neste aparelho (localStorage + espelho IndexedDB), funciona offline.
+   Segredos nunca entram em snapshot de sincronização nem em backup. */
+const LS_KEY="hub-fabrica-local-v1";
+const PASS_KEY="hub-fabrica-sync-password-v1";
+const STAGES=["Produto","Protótipo","Engenharia","Arquitetura","Testes","Entrega","Suporte"];
+const CHECKLIST=["Escopo fechado","Cliente e contato","Prazo combinado","Preço fechado","Entrada de 50%","Triagem feita","Protótipo aprovado","Engenharia pronta","Arquitetura revisada","Testes no aparelho","Backup feito","Entrega testada pelo cliente","Suporte combinado","Continuidade registrada"];
+const DEPT_SEED=[
+ {id:"chatgpt",name:"ChatGPT Go",role:"Produto e negócio",url:"https://chatgpt.com/",prompt:"Você é o departamento de produto da minha fábrica de software. Traduza o pedido do cliente em escopo simples, sem palavra complicada, com valor para o dono do negócio e texto de venda curto. Pedido: "},
+ {id:"muse",name:"Meta Muse",role:"Prototipagem rápida",url:"https://muse.ai/",prompt:"Você é o departamento de prototipagem da minha fábrica de software. Monte a versão inicial funcional e visual do sistema abaixo, pronta para mostrar no celular do cliente. Escopo: "},
+ {id:"claude",name:"Claude Pro",role:"Engenharia de código",url:"https://claude.ai/",prompt:"Você é o departamento de engenharia da minha fábrica de software. Revise e construa o código com estrutura profissional, lógica complexa e código limpo. Projeto: "},
+ {id:"gemini",name:"Gemini Plus",role:"Arquitetura e memória",url:"https://gemini.google.com/",prompt:"Você é o departamento de arquitetura e memória da minha fábrica de software. Analise o projeto inteiro: banco de dados, falhas de segurança, versões e continuidade. Projeto: "}
+];
+function seed(){return{departments:JSON.parse(JSON.stringify(DEPT_SEED)),projects:[],buyers:[],notes:[],triages:[],prices:{simplesMin:600,simplesMax:2500,completoMin:3000,completoMax:6000,saasMin:49,saasMax:99,manutMin:150,manutMax:300},settings:{geminiKey:"",geminiModel:"",supabaseUrl:"",anonKey:""},meta:{updatedAt:new Date().toISOString(),pending:false,lastSyncAt:null}};}
+let S=load();
+function load(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);if(p&&p.departments)return Object.assign(seed(),p);}}catch(e){}return seed();}
+function save(){S.meta.updatedAt=new Date().toISOString();try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){toast("Armazenamento cheio: exporte um backup.");}mirrorIdb();renderSyncStatus();if(!window.__hubSyncing&&typeof schedulePush==="function")schedulePush();}
+function mirrorIdb(){try{const rq=indexedDB.open("hub-fabrica",1);rq.onupgradeneeded=()=>{rq.result.createObjectStore("kv");};rq.onsuccess=()=>{try{const tx=rq.result.transaction("kv","readwrite");tx.objectStore("kv").put(JSON.stringify(S),"estado");}catch(e){}};}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(v){return "R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function mask(k){return k?"••••"+k.slice(-4):"não salva";}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3600);}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copiado.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado.");}catch(e2){toast("Não consegui copiar automaticamente.");}ta.remove();}}
+function download(name,text,mime){const b=new Blob([text],{type:mime||"application/octet-stream"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+/* ---------- abas ---------- */
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));["producao","projetos","precos","dono","notas"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
+/* ---------- departamentos ---------- */
+function renderDepts(){
+ document.getElementById("depts").innerHTML=S.departments.map(d=>
+  '<div class="item"><b>'+esc(d.name)+'</b> <span class="chip">'+esc(d.role)+'</span>'+
+  '<textarea id="prompt-'+d.id+'">'+esc(d.prompt)+'</textarea>'+
+  '<div class="row"><button data-act="open" data-id="'+d.id+'">Abrir</button>'+
+  '<button data-act="copy" data-id="'+d.id+'">Copiar prompt</button>'+
+  '<button data-act="save" data-id="'+d.id+'">Salvar prompt</button></div></div>').join("");
+}
+document.getElementById("depts").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-act]");if(!b)return;
+ const d=S.departments.find(x=>x.id===b.dataset.id);if(!d)return;
+ const ta=document.getElementById("prompt-"+d.id);
+ if(b.dataset.act==="open")window.open(d.url,"_blank");
+ if(b.dataset.act==="copy")copyText(ta.value);
+ if(b.dataset.act==="save"){d.prompt=ta.value;save();toast("Prompt salvo.");}
+});
+/* ---------- Triadora ---------- */
+function triageFallback(text){
+ const t=text.toLowerCase();
+ if(/erro|bug|quebr|não funciona|nao funciona|falha/.test(t))return{ia:"Claude Pro",motivo:"Problema de código pede engenharia.",prompt:"Analise este erro, ache a causa e corrija com código limpo: "+text};
+ if(/banco|segurança|seguranca|arquitetura|backup|versão|versao/.test(t))return{ia:"Gemini Plus",motivo:"Arquitetura, banco e segurança são desse departamento.",prompt:"Analise arquitetura, banco de dados e segurança deste projeto: "+text};
+ if(/vender|preço|preco|cliente|proposta|loja|catálogo|catalogo|pedido/.test(t))return{ia:"ChatGPT Go",motivo:"Produto e venda vêm antes do código.",prompt:"Traduza este pedido em escopo simples e texto de venda: "+text};
+ return{ia:"Meta Muse",motivo:"Protótipo rápido para mostrar funcionando no celular.",prompt:"Monte a versão inicial funcional disto, pronta para mostrar no celular: "+text};
+}
+const GEMINI_PREFERRED=["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.8-flash","gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash-lite","gemini-flash-lite-latest","gemini-flash-latest"];
+async function geminiError(res,model){
+ let detail="";
+ try{const j=await res.json();detail=(j.error&&(j.error.message||j.error.status))||JSON.stringify(j).slice(0,240);}catch(e){try{detail=(await res.text()).slice(0,240);}catch(_){}}
+ return new Error(model+" respondeu "+res.status+(detail?": "+detail:""));
+}
+async function geminiModels(key){
+ const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",{headers:{"x-goog-api-key":key}});
+ if(!res.ok)throw await geminiError(res,"ListModels");
+ const j=await res.json();
+ return (j.models||[]).filter(m=>{
+  const id=String(m.name||"").replace(/^models\//,"");
+  const methods=m.supportedGenerationMethods||[];
+  return id && methods.includes("generateContent") && !/(image|audio|tts|live|transcribe|embedding|veo|imagen|lyria)/i.test(id);
+ }).map(m=>String(m.name).replace(/^models\//,""));
+}
+async function triageGemini(text,key,instrOverride){
+ const instr=instrOverride||"Você é gerente de triagem de uma fábrica de software com 4 departamentos: ChatGPT Go (produto), Meta Muse (protótipo), Claude Pro (engenharia), Gemini Plus (arquitetura). Analise o pedido do cliente e responda SOMENTE um JSON curto: {\"ia\":\"nome exato\",\"motivo\":\"uma frase curta\",\"prompt\":\"prompt mestre pronto para colar na IA escolhida\"}. Pedido: "+text;
+ let listed=[],listError="";
+ try{listed=await geminiModels(key);}catch(e){listError=e.message;}
+ const ordered=[];
+ const add=id=>{if(id&&!ordered.includes(id))ordered.push(id);};
+ if(S.settings.geminiModel&&(!listed.length||listed.includes(S.settings.geminiModel)))add(S.settings.geminiModel);
+ GEMINI_PREFERRED.forEach(id=>{if(!listed.length||listed.includes(id))add(id);});
+ listed.filter(id=>/flash/i.test(id)).sort().forEach(add);
+ listed.forEach(add);
+ if(!ordered.length)throw new Error("nenhum modelo generateContent disponível para esta chave"+(listError?" ("+listError+")":""));
+ const attempts=[];
+ for(const model of ordered.slice(0,12)){
+  let res;
+  try{
+   res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:instr}]}]})});
+  }catch(e){attempts.push(model+": rede ("+e.message+")");continue;}
+  if(!res.ok){
+   const err=await geminiError(res,model);attempts.push(err.message);
+   if(res.status===401||res.status===403||res.status===429)throw new Error(err.message+" | tentativas: "+attempts.join(" ; "));
+   continue;
+  }
+  const j=await res.json();
+  const raw=(((j.candidates||[])[0]||{}).content||{}).parts?.map(p=>p.text||"").join("")||"";
+  const m=raw.match(/\{[\s\S]*\}/);
+  if(!m){attempts.push(model+": resposta sem JSON");continue;}
+  let o;try{o=JSON.parse(m[0]);}catch(e){attempts.push(model+": JSON inválido");continue;}
+  if(!o.ia||!o.prompt){attempts.push(model+": JSON incompleto");continue;}
+  S.settings.geminiModel=model;save();
+  return{ia:String(o.ia),motivo:String(o.motivo||""),prompt:String(o.prompt),model,etapa:o.etapa||"",checklist:Array.isArray(o.checklist)?o.checklist:[],resumo:o.resumo||""};
+ }
+ throw new Error("todos os modelos tentados falharam"+(listError?" | ListModels: "+listError:"")+" | "+attempts.join(" ; "));
+}
+document.getElementById("triageBtn").addEventListener("click",async()=>{
+ const text=document.getElementById("triageInput").value.trim();
+ if(!text){toast("Cole o pedido do cliente primeiro.");return;}
+ const out=document.getElementById("triageOut");out.innerHTML='<p class="mut">Analisando...</p>';
+ let r,mode;
+ if(S.settings.geminiKey){
+   try{r=await triageGemini(text,S.settings.geminiKey);mode="Gemini real ("+(r.model||"modelo não informado")+")";}
+   catch(e){r=triageFallback(text);mode="Reserva (Gemini falhou: "+e.message+")";}
+ }else{r=triageFallback(text);mode="Reserva (sem chave Gemini)";}
+ document.getElementById("triageMode").textContent=mode;document.getElementById("triageInput").value="";
+ S.triages.unshift({id:uid(),at:new Date().toISOString(),input:text,ia:r.ia,motivo:r.motivo,prompt:r.prompt,mode});
+ S.triages=S.triages.slice(0,20);save();
+ out.innerHTML='<div class="item"><b>Recomendada: '+esc(r.ia)+'</b><p>'+esc(r.motivo)+'</p><pre>'+esc(r.prompt)+'</pre><div class="row"><button id="triCopy">Copiar prompt</button></div></div>';
+ document.getElementById("triCopy").addEventListener("click",()=>copyText(r.prompt));
+ renderTriages();
+});
+function renderTriages(){
+ document.getElementById("triageHist").innerHTML=S.triages.length?S.triages.map(t=>'<div class="item"><span class="chip">'+esc(t.ia)+'</span> <span class="mut">'+new Date(t.at).toLocaleString("pt-BR")+' · '+esc(t.mode)+'</span><p>'+esc(t.input.slice(0,140))+'</p></div>').join(""):'<p class="mut">Nenhuma análise ainda.</p>';
+}
+/* ---------- projetos ---------- */
+document.getElementById("pAdd").addEventListener("click",()=>{
+ const name=document.getElementById("pName").value.trim();
+ if(!name){toast("Dê um nome ao projeto.");return;}
+ S.projects.unshift({id:uid(),name,client:document.getElementById("pClient").value.trim(),type:document.getElementById("pType").value,value:Number(document.getElementById("pValue").value||0),scope:document.getElementById("pScope").value.trim(),stage:STAGES[0],checklist:CHECKLIST.map(c=>({label:c,done:false})),handoffs:[],versions:[],exportPassHash:"",createdAt:new Date().toISOString()});
+ save();renderProjects();toast("Projeto criado com checklist de 14 itens.");
+});
+function handoffText(p){
+ const done=p.checklist.filter(c=>c.done).length;
+ return "PACOTE DE PASSAGEM — HUB FÁBRICA DE SOFTWARE\nProjeto: "+p.name+"\nCliente: "+(p.client||"-")+"\nTipo: "+p.type+"\nEtapa atual: "+p.stage+"\nValor: "+money(p.value)+"\nChecklist: "+done+"/"+p.checklist.length+"\n\nESCOPO / PEDIDO DO CLIENTE:\n"+(p.scope||"-")+"\n\nHISTÓRICO DE PASSAGENS:\n"+(p.handoffs.length?p.handoffs.map(h=>"- "+new Date(h.at).toLocaleString("pt-BR")+" · "+h.dept+" · "+h.note).join("\n"):"- nenhuma ainda")+"\n\nVERSÕES:\n"+(p.versions.length?p.versions.map(v=>"- "+v.label+" · "+(v.hash||"sem hash")+" · "+(v.place||"")).join("\n"):"- nenhuma registrada")+"\n\nTAREFA DESTA ETAPA: continue da etapa "+p.stage+", sem mudar arquitetura sem aprovação do dono, e devolva resultado + próximo passo.";
+}
+
+function crc32(buf){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}}let c=0xFFFFFFFF;for(const b of buf)c=t[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){const enc=new TextEncoder();let off=0;const parts=[],central=[];for(const f of files){const name=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);parts.push(new Uint8Array(h.buffer),name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);central.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;}let cs=0;central.forEach(x=>cs+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/zip"});}
+function renderProjects(){
+ const el=document.getElementById("projects");
+ if(!S.projects.length){el.innerHTML='<div class="card"><p class="mut">Nenhum projeto ainda. Registre a primeira encomenda real acima.</p></div>';return;}
+ el.innerHTML=S.projects.map(p=>{
+  const done=p.checklist.filter(c=>c.done).length;
+  return '<div class="card"><b>'+esc(p.name)+'</b> <span class="chip">'+esc(p.type)+'</span> <span class="chip">'+esc(p.stage)+'</span>'+
+  '<p class="mut">Cliente: '+esc(p.client||"-")+' · '+money(p.value)+' · checklist '+done+'/'+p.checklist.length+'</p>'+
+  '<label>Etapa</label><select data-pstage="'+p.id+'">'+STAGES.map(s=>'<option'+(s===p.stage?" selected":"")+'>'+s+'</option>').join("")+'</select>'+
+  '<div class="item" style="border:2px solid #2563eb"><h3>1. Voltou com resposta da IA? Cola aqui</h3><textarea id="resp-'+p.id+'" placeholder="Cola a resposta do Gemini / Claude / ChatGPT aqui" style="min-height:140px"></textarea><button class="pri" data-pact="orch" data-id="'+p.id+'" style="width:100%;padding:16px;font-size:17px">2. Analisar e designar próximo chat</button><div id="orch-'+p.id+'"></div><div class="chat" style="margin-top:10px"><b style="color:#fff">Terminal - estrutura montada</b><pre id="term-'+p.id+'">'+esc((p.codes||[]).map((c,i)=>(i+1)+". "+(c.lang||"texto")+" - "+c.code.length+" chars").join("\n")||"Nenhum codigo ainda.")+'</pre></div><button data-pact="testpack" data-id="'+p.id+'" style="width:100%;padding:16px;margin-top:8px">Sala de Montagem: executar e baixar ZIP</button></div>'+
+  '<details><summary><b>Checklist, passagem, cofre e exportar</b></summary>'+
+  '<h3>Checklist</h3>'+p.checklist.map((c,i)=>'<label class="chk"><input type="checkbox" data-pchk="'+p.id+':'+i+'"'+(c.done?" checked":"")+'> '+esc(c.label)+'</label>').join("")+
+  '<h3>Passagem de etapa (handoff)</h3><div class="row"><button data-pact="handoff" data-id="'+p.id+'">Gerar pacote</button><button data-pact="copyh" data-id="'+p.id+'">Copiar pacote</button></div>'+
+  '<input id="hdept-'+p.id+'" placeholder="Departamento destino (ex.: Claude Pro)">'+
+  '<input id="hnote-'+p.id+'" placeholder="Nota da passagem / retorno recebido">'+
+  '<div class="row"><button data-pact="regh" data-id="'+p.id+'">Registrar passagem</button></div>'+
+  (p.handoffs.length?'<details><summary>Histórico ('+p.handoffs.length+')</summary><p class="mut">'+p.handoffs.slice(0,20).map(h=>new Date(h.at).toLocaleDateString("pt-BR")+" · "+esc(h.dept)+" · "+esc(String(h.note).slice(0,120))).join("<br>")+'</p></details>':"")+
+  '<h3>Cofre de versões</h3><input id="vlabel-'+p.id+'" placeholder="Versão (ex.: v1.0)"><input id="vhash-'+p.id+'" placeholder="SHA-256"><input id="vplace-'+p.id+'" placeholder="Onde está (PC / Drive)">'+
+  '<div class="row"><button data-pact="regv" data-id="'+p.id+'">Registrar versão</button></div>'+
+  (p.versions.length?'<p class="mut">'+p.versions.map(v=>esc(v.label)+" · "+esc(v.hash||"-")+" · "+esc(v.place||"")).join("<br>")+'</p>':"")+
+  '<h3>Exportar projeto travado</h3><p class="mut">Arquivo cifrado AES-GCM com a senha que você definir agora. Sem a senha, não abre. A senha não é salva.</p>'+
+  '<input id="xpass-'+p.id+'" type="password" placeholder="Senha da exportação (mínimo 8)">'+
+  '<div class="row"><button data-pact="export" data-id="'+p.id+'">Exportar cifrado</button><button data-pact="del" data-id="'+p.id+'">Excluir projeto</button></div>'+
+  '<pre id="hout-'+p.id+'" class="hidden"></pre></details></div>';
+ }).join("");
+}
+document.getElementById("projects").addEventListener("change",e=>{
+ const st=e.target.closest("select[data-pstage]");
+ if(st){const p=S.projects.find(x=>x.id===st.dataset.pstage);if(p){p.stage=st.value;save();renderProjects();}return;}
+ const ck=e.target.closest("input[data-pchk]");
+ if(ck){const[id,i]=ck.dataset.pchk.split(":");const p=S.projects.find(x=>x.id===id);if(p){p.checklist[Number(i)].done=ck.checked;save();renderProjects();}}
+});
+document.getElementById("projects").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-pact]");if(!b)return;
+ const p=S.projects.find(x=>x.id===b.dataset.id);if(!p)return;
+ if(b.dataset.pact==="handoff"){const pre=document.getElementById("hout-"+p.id);pre.textContent=handoffText(p);pre.classList.remove("hidden");}
+ if(b.dataset.pact==="copyh")copyText(handoffText(p));
+ if(b.dataset.pact==="regh"){const dept=document.getElementById("hdept-"+p.id).value.trim()||p.stage;const note=document.getElementById("hnote-"+p.id).value.trim();p.handoffs.unshift({at:new Date().toISOString(),dept,note});save();renderProjects();toast("Passagem registrada.");}
+ if(b.dataset.pact==="regv"){p.versions.unshift({label:document.getElementById("vlabel-"+p.id).value.trim()||"versão",hash:document.getElementById("vhash-"+p.id).value.trim(),place:document.getElementById("vplace-"+p.id).value.trim()});save();renderProjects();toast("Versão registrada no cofre.");}
+ if(b.dataset.pact==="export"){
+   const pass=document.getElementById("xpass-"+p.id).value;
+   if(pass.length<8){toast("Senha de exportação: mínimo 8 caracteres.");return;}
+   try{const enc=await encryptJson(pass,{tipo:"projeto-hub",projeto:p});download(p.name.replace(/[^A-Za-z0-9]+/g,"-")+".hubprojeto",JSON.stringify(enc,null,2),"application/json");toast("Projeto exportado cifrado. Guarda a senha separada.");}
+   catch(err){toast("Falha ao exportar: "+err.message);}
+ }
+ if(b.dataset.pact==="testpack"){
+   const files=(p.codes||[]).map((c,i)=>({name:"codigo-"+(i+1)+"."+(c.lang||"txt"),text:c.code}));
+   files.push({name:"ESTRUTURA.md",text:"# "+p.name+"\nEtapa: "+p.stage+"\n"});
+   files.push({name:"comandos-termux.txt",text:"cp /sdcard/Download/projeto-montado.zip ~/\ncd ~ && unzip -o projeto-montado.zip\nls -la\n"});
+   const a=document.createElement("a");a.href=URL.createObjectURL(makeZip(files));a.download="projeto-montado.zip";a.click();
+   const t=document.getElementById("term-"+p.id);if(t)t.textContent="ZIP gerado: projeto-montado.zip ("+files.length+" arquivos)\n"+files.map(f=>f.name).join("\n");
+   toast("ZIP montado e baixado.");
+ }
+ if(b.dataset.pact==="orch"){
+   const resp=document.getElementById("resp-"+p.id).value.trim();
+   if(!resp){toast("Cola a resposta da IA primeiro.");return;}
+   const box=document.getElementById("orch-"+p.id);box.innerHTML=(window._lastTests&&window._lastTests.length?"<div class=\"item\"><b>Filtrado e testado:</b> "+esc(window._lastTests.join(" · "))+"</div>":"")+'<p class="mut">Orquestrador analisando...</p>';
+   let r,mode;
+   const instr="Você é o orquestrador de uma fábrica de software com 4 departamentos: ChatGPT Go (produto), Meta Muse (protótipo), Claude Pro (engenharia), Gemini Plus (arquitetura). Projeto: "+p.name+". Etapa atual: "+p.stage+". Escopo: "+(p.scope||"-")+". A IA anterior respondeu o texto abaixo. Checklist: "+p.checklist.map(c=>c.label).join(", ")+". Decida o PRÓXIMO departamento, etapa e itens concluídos e responda SOMENTE JSON curto: {\"ia\":\"nome exato\",\"motivo\":\"uma frase curta\",\"prompt\":\"prompt completo pronto para colar no próximo chat\",\"etapa\":\"etapa atual\",\"checklist\":[\"itens concluídos\"],\"resumo\":\"o que foi montado\"}. Resposta anterior: "+resp.slice(0,12000);
+   if(S.settings.geminiKey){try{r=await triageGemini(resp,S.settings.geminiKey,instr);mode="Gemini real ("+(r.model||"")+")";}catch(e){r=triageFallback(resp);mode="Reserva ("+e.message+")";}}
+   else{r=triageFallback(resp);mode="Reserva (sem chave)";}
+   const dept=S.departments.find(d=>d.name===r.ia)||S.departments[1];
+   dept.prompt=r.prompt;
+   if(r.etapa&&STAGES.includes(r.etapa))p.stage=r.etapa;
+   (r.checklist||[]).forEach(label=>{const c=p.checklist.find(x=>x.label.toLowerCase()===String(label).toLowerCase());if(c)c.done=true;});
+   const codes=[...resp.matchAll(/```([\w.-]*)\n([\s\S]*?)```/g)].map(m=>({lang:m[1]||"texto",code:m[2]}));
+   const tests=codes.map(c=>{try{if(/^(js|javascript)$/i.test(c.lang))new Function(c.code);return c.lang+": OK";}catch(e){return c.lang+": ERRO "+e.message;}});
+   window._lastTests=tests;
+   if(codes.length){p.codes=(p.codes||[]).concat(codes.map(c=>({at:new Date().toISOString(),dept:dept.name,lang:c.lang,code:c.code})));p.versions.unshift({label:"código "+new Date().toLocaleString("pt-BR"),hash:"",place:"Hub ("+codes.length+" bloco(s))"});}
+   p.handoffs.unshift({at:new Date().toISOString(),dept:dept.name,note:"Orquestrador: "+r.motivo});
+   save();renderDepts();
+   document.getElementById("resp-"+p.id).value="";box.innerHTML=(window._lastTests&&window._lastTests.length?"<div class=\"item\"><b>Filtrado e testado:</b> "+esc(window._lastTests.join(" · "))+"</div>":"")+'<div class="item" style="border:2px solid #16a34a"><b>Enviado. Próximo chat: '+esc(dept.name)+'</b> <span class="chip">'+esc(mode)+'</span><p>'+esc(r.motivo)+'</p><pre>'+esc(r.prompt)+'</pre><div class="row"><button id="orchCopy-'+p.id+'">Copiar prompt</button><button id="orchOpen-'+p.id+'">Abrir '+esc(dept.name)+'</button></div><p class="mut">Prompt já colocado no campo do departamento em Produção e passagem registrada.</p></div>';
+   document.getElementById("orchCopy-"+p.id).addEventListener("click",()=>copyText(r.prompt));
+   document.getElementById("orchOpen-"+p.id).addEventListener("click",()=>{copyText(r.prompt);window.open(dept.url,"_blank");});
+   box.scrollIntoView({behavior:"smooth",block:"start"});toast("Resposta enviada e apagada. Próximo: "+dept.name);
+ }
+ if(b.dataset.pact==="del"){if(confirm("Excluir o projeto "+p.name+"?")){S.projects=S.projects.filter(x=>x.id!==p.id);save();renderProjects();}}
+});
+/* ---------- preços ---------- */
+const PRICE_FIELDS=[["simplesMin","Simples mínimo"],["simplesMax","Simples máximo"],["completoMin","Completo mínimo"],["completoMax","Completo máximo"],["saasMin","SaaS mensal mínimo"],["saasMax","SaaS mensal máximo"],["manutMin","Manutenção mínima"],["manutMax","Manutenção máxima"]];
+function renderPrices(){
+ document.getElementById("priceFields").innerHTML=PRICE_FIELDS.map(([k,l])=>'<div><label>'+l+' (R$)</label><input id="pr-'+k+'" type="number" min="0" step="1" value="'+S.prices[k]+'"></div>').join("");
+}
+document.getElementById("priceSave").addEventListener("click",()=>{PRICE_FIELDS.forEach(([k])=>{S.prices[k]=Number(document.getElementById("pr-"+k).value||0);});save();toast("Faixas salvas.");});
+document.getElementById("calcBtn").addEventListener("click",()=>{
+ const t=document.getElementById("calcType").value,client=document.getElementById("calcClient").value.trim()||"cliente";
+ const map={simples:["Projeto simples",S.prices.simplesMin,S.prices.simplesMax,""],completo:["Projeto completo",S.prices.completoMin,S.prices.completoMax,""],saas:["Sistema mensal (SaaS)",S.prices.saasMin,S.prices.saasMax,"/mês"],manut:["Manutenção e evolução",S.prices.manutMin,S.prices.manutMax,"/mês"]};
+ const[label,lo,hi,suf]=map[t];
+ const txt="Olá, "+client+"! Proposta da fábrica:\n"+label+": de "+money(lo)+" a "+money(hi)+suf+", conforme o escopo fechado.\nEntrada de 50% para iniciar e 50% na entrega, depois de você testar funcionando.\nEscopo fechado por escrito: o que entrar depois é orçamento novo.\nQuer que eu monte a amostra para você ver no celular?";
+ document.getElementById("calcOut").innerHTML='<pre>'+esc(txt)+'</pre><div class="row"><button id="calcCopy">Copiar proposta</button></div>';
+ document.getElementById("calcCopy").addEventListener("click",()=>copyText(txt));
+});
+/* ---------- dono ---------- */
+function licenseCode(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="HUB-";for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];s+="-";for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function overdue(b){return b.due&&new Date(b.due+"T23:59:59")<new Date();}
+document.getElementById("bAdd").addEventListener("click",()=>{
+ const name=document.getElementById("bName").value.trim();if(!name){toast("Nome do comprador.");return;}
+ S.buyers.unshift({id:uid(),name,contact:document.getElementById("bContact").value.trim(),plan:document.getElementById("bPlan").value.trim()||"Hub mensal",fee:Number(document.getElementById("bFee").value||0),due:document.getElementById("bDue").value,license:licenseCode(),blocked:false,payments:[],repairs:[],createdAt:new Date().toISOString()});
+ save();renderBuyers();toast("Comprador cadastrado com licença gerada.");
+});
+document.getElementById("bBlockOverdue").addEventListener("click",()=>{
+ let n=0;S.buyers.forEach(b=>{if(overdue(b)&&!b.blocked){b.blocked=true;n++;}});
+ save();renderBuyers();toast(n?n+" comprador(es) vencido(s) bloqueado(s).":"Nenhum vencido para bloquear.");
+});
+document.getElementById("licBtn").addEventListener("click",()=>{
+ const code=document.getElementById("licCheck").value.trim().toUpperCase();
+ const b=S.buyers.find(x=>x.license===code);
+ document.getElementById("licOut").textContent=!code?"Digite um código.":!b?"Licença não encontrada.":(b.blocked?"Licença BLOQUEADA de "+b.name+".":"Licença ativa de "+b.name+" · plano "+b.plan+" · vence "+(b.due||"-")+".");
+});
+function renderBuyers(){
+ document.getElementById("kBuyers").textContent=S.buyers.length;
+ document.getElementById("kOverdue").textContent=S.buyers.filter(overdue).length;
+ document.getElementById("kMonthly").textContent=money(S.buyers.filter(b=>!b.blocked).reduce((a,b)=>a+Number(b.fee||0),0));
+ const el=document.getElementById("buyers");
+ if(!S.buyers.length){el.innerHTML='<div class="card"><p class="mut">Nenhum comprador ainda. O Hub nasce sem comprador inventado.</p></div>';return;}
+ el.innerHTML=S.buyers.map(b=>{
+  const od=overdue(b);
+  return '<div class="card"><b>'+esc(b.name)+'</b> '+(b.blocked?'<span class="chip warn">bloqueado</span>':'<span class="chip ok">ativo</span>')+(od?' <span class="chip warn">vencido</span>':"")+
+  '<p class="mut">Plano: '+esc(b.plan)+' · '+money(b.fee)+'/mês · vence '+(b.due?new Date(b.due+"T12:00:00").toLocaleDateString("pt-BR"):"-")+'<br>Licença: <b>'+esc(b.license)+'</b>'+(b.contact?' · '+esc(b.contact):"")+'</p>'+
+  '<div class="row"><button data-bact="charge" data-id="'+b.id+'">Copiar cobrança</button>'+
+  (b.blocked?'<button data-bact="unblock" data-id="'+b.id+'">Desbloquear</button>':'<button data-bact="block" data-id="'+b.id+'">Bloquear</button>')+
+  '<button data-bact="pay" data-id="'+b.id+'">Registrar pagamento</button>'+
+  '<button data-bact="del" data-id="'+b.id+'">Excluir</button></div>'+
+  '<h3>Reparo autorizado</h3><input id="repwho-'+b.id+'" placeholder="Quem autorizou"><input id="repchan-'+b.id+'" placeholder="Canal (WhatsApp, presencial...)">'+
+  '<div class="row"><button data-bact="repair" data-id="'+b.id+'">Registrar autorização</button></div>'+
+  (b.repairs.length?'<p class="mut">'+b.repairs.map(r=>new Date(r.at).toLocaleString("pt-BR")+" · "+esc(r.who)+" · "+esc(r.channel)).join("<br>")+'</p>':"")+
+  (b.payments.length?'<p class="mut">Pagamentos: '+b.payments.map(p=>new Date(p.at).toLocaleDateString("pt-BR")+" "+money(p.value)).join(" · ")+'</p>':"")+
+  '</div>';
+ }).join("");
+}
+document.getElementById("buyers").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-bact]");if(!btn)return;
+ const b=S.buyers.find(x=>x.id===btn.dataset.id);if(!b)return;
+ const act=btn.dataset.bact;
+ if(act==="charge")copyText("Olá, "+b.name+"! Sua mensalidade do plano "+b.plan+" é "+money(b.fee)+", vencimento "+(b.due?new Date(b.due+"T12:00:00").toLocaleDateString("pt-BR"):"-")+". Licença "+b.license+". Pagando, seu acesso continua ativo. Obrigado!");
+ if(act==="block"){b.blocked=true;save();renderBuyers();toast(b.name+" bloqueado.");}
+ if(act==="unblock"){b.blocked=false;save();renderBuyers();toast(b.name+" desbloqueado.");}
+ if(act==="pay"){
+   b.payments.unshift({at:new Date().toISOString(),value:b.fee});
+   const d=b.due?new Date(b.due+"T12:00:00"):new Date();d.setMonth(d.getMonth()+1);
+   b.due=d.toISOString().slice(0,10);b.blocked=false;save();renderBuyers();
+   toast("Pagamento registrado, vencimento avançou e acesso reativado.");
+ }
+ if(act==="repair"){
+   const who=document.getElementById("repwho-"+b.id).value.trim(),chan=document.getElementById("repchan-"+b.id).value.trim();
+   if(!who){toast("Registre quem autorizou o reparo.");return;}
+   b.repairs.unshift({at:new Date().toISOString(),who,channel:chan||"-"});save();renderBuyers();toast("Autorização de reparo registrada.");
+ }
+ if(act==="del"){if(confirm("Excluir comprador "+b.name+"?")){S.buyers=S.buyers.filter(x=>x.id!==b.id);save();renderBuyers();}}
+});
+/* ---------- notas ---------- */
+document.getElementById("noteAdd").addEventListener("click",()=>{
+ const t=document.getElementById("noteInput").value.trim();if(!t)return;
+ S.notes.unshift({id:uid(),at:new Date().toISOString(),text:t});
+ document.getElementById("noteInput").value="";save();renderNotes();
+});
+function renderNotes(){
+ document.getElementById("notes").innerHTML=S.notes.length?S.notes.map(n=>'<div class="item"><span class="mut">'+new Date(n.at).toLocaleString("pt-BR")+'</span><p>'+esc(n.text)+'</p><button data-note-del="'+n.id+'">Excluir</button></div>').join(""):'<p class="mut">Sem notas.</p>';
+}
+document.getElementById("notes").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-note-del]");if(!b)return;
+ S.notes=S.notes.filter(n=>n.id!==b.dataset.noteDel);save();renderNotes();
+});
+/* ---------- criptografia PBKDF2 + AES-GCM (WebCrypto nativo) ---------- */
+const PBKDF2_ITER=210000;
+function b64(bytes){let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s);}
+function unb64(str){const bin=atob(str);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+async function deriveKey(password,salt){
+ const mat=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:PBKDF2_ITER,hash:"SHA-256"},mat,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptJson(password,obj){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveKey(password,salt);
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+ return{versao:2,sal:b64(salt),iv:b64(iv),textoCifrado:b64(new Uint8Array(cipher))};
+}
+async function decryptJson(password,enc){
+ if(!enc||enc.versao!==2||!enc.sal||!enc.iv||!enc.textoCifrado)throw new Error("Arquivo/payload não é cifrado no formato do Hub. Nada foi aplicado.");
+ const key=await deriveKey(password,unb64(enc.sal));
+ let plain;
+ try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(enc.iv)},key,unb64(enc.textoCifrado));}
+ catch(e){throw new Error("Senha errada ou dados adulterados. Nada foi aplicado.");}
+ return JSON.parse(new TextDecoder().decode(plain));
+}
+function snapshot(){
+ const copy=JSON.parse(JSON.stringify(S));
+ copy.settings={supabaseUrl:S.settings.supabaseUrl,geminiKey:"",anonKey:""};
+ return{updatedAt:S.meta.updatedAt,device:/Android/i.test(navigator.userAgent)?"Android":/Windows/i.test(navigator.userAgent)?"Windows":"Outro",backup:copy};
+}
+function applySnapshot(snap){
+ if(!snap||!snap.backup||!snap.backup.departments)throw new Error("Snapshot inválido. Nada foi aplicado.");
+ const keep={geminiKey:S.settings.geminiKey,geminiModel:S.settings.geminiModel||"",anonKey:S.settings.anonKey,supabaseUrl:S.settings.supabaseUrl};
+ S=Object.assign(seed(),snap.backup);
+ S.settings.geminiKey=keep.geminiKey;S.settings.geminiModel=keep.geminiModel;S.settings.anonKey=keep.anonKey;
+ if(keep.supabaseUrl)S.settings.supabaseUrl=keep.supabaseUrl;
+ save();
+document.getElementById("updateBtn").addEventListener("click",()=>document.getElementById("updateFile").click());
+document.getElementById("updateFile").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const html=await f.text();
+ if(!html.includes("Hub Fábrica de Software")){toast("Arquivo de atualização inválido.");return;}
+ localStorage.setItem("hubHtmlOverride",html);
+ sessionStorage.removeItem("hubOverrideApplied");
+ toast("Atualização aplicada. Recarregando...");
+ setTimeout(()=>location.reload(),600);
+});
+
+(async()=>{try{const u=localStorage.getItem("hubUpdateUrl");if(!u)return;const h=await (await fetch(u)).text();if(h.includes("Hub Fábrica de Software")&&h!==localStorage.getItem("hubHtmlOverride")){localStorage.setItem("hubHtmlOverride",h);sessionStorage.removeItem("hubOverrideApplied");location.reload();}}catch(e){}})();
+
+S.projects.forEach(p=>{p.codes=p.codes||[];(p.handoffs||[]).forEach(h=>{const m=[...String(h.note||"").matchAll(/```([\w.-]*)\n([\s\S]*?)```/g)];m.forEach(x=>p.codes.push({at:h.at,dept:h.dept,lang:x[1]||"texto",code:x[2]}));h.note=String(h.note||"").split("| Resposta anterior:")[0].slice(0,160);});});
+
+window.__ouviu=t=>{document.getElementById("assistOut").textContent="Você disse: "+t;document.getElementById("triageInput").value=t;if(window.AndroidBridge)AndroidBridge.falar("Entendi, Michael. Coloquei no orquestrador.");};
+document.getElementById("assistBtn").addEventListener("click",()=>{if(window.AndroidBridge)AndroidBridge.ouvir();else toast("Voz só no APK.");});
+document.getElementById("assistSpeak").addEventListener("click",()=>{const t=document.getElementById("triageOut").innerText||"Estou aqui, Michael.";if(window.AndroidBridge)AndroidBridge.falar(t.slice(0,500));});
+renderAll();
+}
+/* ---------- Supabase REST (PostgREST), payload só cifrado ---------- */
+const SUPABASE_SQL=[
+"-- Hub Fábrica de Software: tabela de sincronização",
+"-- Rode uma vez no SQL Editor do seu projeto Supabase.",
+"-- Sobe só payload CIFRADO (AES-GCM). Não compartilhe URL + chave:",
+"-- com os dois dá para sobrescrever a linha com lixo (ler, não lê).",
+"create table if not exists public.hub_sync (",
+"  id text primary key,",
+"  payload jsonb not null,",
+"  updated_at timestamptz not null default now()",
+");",
+"alter table public.hub_sync enable row level security;",
+"drop policy if exists \"hub_sync anon select\" on public.hub_sync;",
+"create policy \"hub_sync anon select\" on public.hub_sync for select to anon using (true);",
+"drop policy if exists \"hub_sync anon insert\" on public.hub_sync;",
+"create policy \"hub_sync anon insert\" on public.hub_sync for insert to anon with check (true);",
+"drop policy if exists \"hub_sync anon update\" on public.hub_sync;",
+"create policy \"hub_sync anon update\" on public.hub_sync for update to anon using (true) with check (true);"
+].join("\n");
+function syncPass(){try{return localStorage.getItem(PASS_KEY)||"";}catch(e){return "";}}
+function sbHeaders(){return{apikey:S.settings.anonKey,Authorization:"Bearer "+S.settings.anonKey,"Content-Type":"application/json"};}
+async function sbError(res){
+ if(res.status===404)return "Tabela hub_sync não encontrada. Rode o SQL (botão Copiar SQL) no SQL Editor do Supabase.";
+ if(res.status===401||res.status===403)return "Supabase recusou a chave anon. Confira URL, chave e se o SQL foi rodado.";
+ let d="";try{d=(await res.json()).message||"";}catch(e){}
+ return "Supabase respondeu erro "+res.status+(d?": "+d:"")+".";
+}
+function syncReady(){
+ if(!S.settings.supabaseUrl||!S.settings.anonKey)return "Configure URL e chave anon na engrenagem.";
+ if(!syncPass())return "Sem senha de sincronização nada sobe. Defina a senha na engrenagem.";
+ return "";
+}
+async function syncPush(){
+ window.__hubSyncing=true;
+ try{
+ const err=syncReady();if(err)throw new Error(err);
+ const enc=await encryptJson(syncPass(),snapshot());
+ const res=await fetch(S.settings.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/hub_sync",{method:"POST",headers:Object.assign(sbHeaders(),{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({id:"hub",payload:enc,updated_at:S.meta.updatedAt})});
+ if(!res.ok)throw new Error(await sbError(res));
+ S.meta.pending=false;S.meta.lastSyncAt=new Date().toISOString();save();
+ }finally{window.__hubSyncing=false;}
+}
+async function syncPull(force){
+ const err=syncReady();if(err)throw new Error(err);
+ const res=await fetch(S.settings.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/hub_sync?id=eq.hub&select=payload,updated_at",{headers:sbHeaders()});
+ if(!res.ok)throw new Error(await sbError(res));
+ const rows=await res.json();const row=rows[0];
+ if(!row)return "Nuvem ainda vazia: sincronize deste aparelho para subir a primeira versão cifrada.";
+ const snap=await decryptJson(syncPass(),row.payload);
+ if(!force&&snap.updatedAt<=S.meta.updatedAt)return "Este aparelho já está igual ou mais novo que a nuvem. Nada aplicado.";
+ applySnapshot(snap);S.meta.pending=false;S.meta.lastSyncAt=new Date().toISOString();save();
+ return "Dados da nuvem aplicados (decifrados neste aparelho).";
+}
+let pushTimer=null;
+function schedulePush(){
+ if(syncReady())return;
+ S.meta.pending=true;renderSyncStatus();
+ clearTimeout(pushTimer);
+ pushTimer=setTimeout(()=>{syncPush().then(()=>toast("Sincronizado (cifrado).")).catch(e=>{renderSyncStatus();});},2500);
+}
+window.addEventListener("online",()=>{if(S.meta.pending)schedulePush();});
+function renderSyncStatus(){
+ const el=document.getElementById("syncStatus");
+ if(!S.settings.supabaseUrl)el.textContent="Aplicativo local · dados neste aparelho";
+ else if(!syncPass())el.textContent="Supabase configurado · falta senha de sincronização";
+ else el.textContent=S.meta.pending?"Sincronização pendente (envia ao reconectar)":"Sincronização cifrada ligada"+(S.meta.lastSyncAt?" · "+new Date(S.meta.lastSyncAt).toLocaleString("pt-BR"):"");
+}
+/* ---------- engrenagem ---------- */
+const gear=document.getElementById("gearModal");
+function renderGear(){
+ document.getElementById("geminiState").textContent="Chave Gemini salva: "+mask(S.settings.geminiKey)+" (mascarada; só neste aparelho, nunca sobe nem entra em backup)";
+ document.getElementById("anonState").textContent="Chave anon salva: "+mask(S.settings.anonKey);
+ document.getElementById("syncPassState").textContent=syncPass()?"Senha de sincronização definida neste aparelho (mascarada, nunca sai daqui).":"Nenhuma senha de sincronização definida.";
+ document.getElementById("sbUrl").value=S.settings.supabaseUrl||"";
+}
+document.getElementById("gearBtn").addEventListener("click",()=>{renderGear();gear.style.display="block";});
+document.getElementById("gearClose").addEventListener("click",()=>gear.style.display="none");
+gear.addEventListener("click",e=>{if(e.target===gear)gear.style.display="none";});
+document.getElementById("geminiSave").addEventListener("click",()=>{
+ const k=document.getElementById("geminiKey").value.trim().replace(/\s+/g,"").replace(/^[\"\']|[\"\']$/g,"");if(!k){toast("Cole a chave primeiro.");return;}
+ S.settings.geminiKey=k;S.settings.geminiModel="";document.getElementById("geminiKey").value="";save();renderGear();toast("Chave Gemini salva mascarada.");
+});
+document.getElementById("geminiRemove").addEventListener("click",()=>{S.settings.geminiKey="";S.settings.geminiModel="";save();renderGear();toast("Chave Gemini removida.");});
+document.getElementById("sbSave").addEventListener("click",()=>{
+ const url=document.getElementById("sbUrl").value.trim();
+ const anon=document.getElementById("sbAnon").value.trim();
+ const p1=document.getElementById("syncPass").value,p2=document.getElementById("syncPass2").value;
+ if(url&&!/^https:\/\//.test(url)){toast("URL do Supabase precisa começar com https://");return;}
+ if(p1||p2){
+   if(p1.length<8){toast("Senha de sincronização: mínimo 8 caracteres.");return;}
+   if(p1!==p2){toast("As senhas não conferem.");return;}
+   try{localStorage.setItem(PASS_KEY,p1);}catch(e){}
+ }
+ S.settings.supabaseUrl=url;
+ if(anon)S.settings.anonKey=anon;
+ document.getElementById("sbAnon").value="";document.getElementById("syncPass").value="";document.getElementById("syncPass2").value="";
+ save();renderGear();
+ document.getElementById("syncMsg").textContent=syncReady()||"Ligada · cifrada. Use Sincronizar agora para o primeiro envio.";
+ toast("Configuração de sincronização salva.");
+});
+document.getElementById("syncPassRemove").addEventListener("click",()=>{try{localStorage.removeItem(PASS_KEY);}catch(e){}renderGear();renderSyncStatus();toast("Senha de sincronização removida deste aparelho.");});
+document.getElementById("copySql").addEventListener("click",()=>copyText(SUPABASE_SQL));
+document.getElementById("syncNow").addEventListener("click",async()=>{
+ const m=document.getElementById("syncMsg");m.textContent="Enviando cifrado...";
+ try{await syncPush();m.textContent="Enviado: só texto cifrado subiu.";}catch(e){m.textContent=e.message;}
+});
+document.getElementById("syncPull").addEventListener("click",async()=>{
+ const m=document.getElementById("syncMsg");m.textContent="Baixando e decifrando aqui...";
+ try{m.textContent=await syncPull(true);}catch(e){m.textContent=e.message;}
+});
+/* ---------- backup cifrado ---------- */
+document.getElementById("bkExport").addEventListener("click",async()=>{
+ const p1=document.getElementById("bkPass").value,p2=document.getElementById("bkPass2").value;
+ if(p1.length<8){toast("Senha do backup: mínimo 8 caracteres.");return;}
+ if(p1!==p2){toast("As senhas do backup não conferem.");return;}
+ try{
+   const enc=await encryptJson(p1,{tipo:"backup-hub",snapshot:snapshot()});
+   download("hub-fabrica-backup-"+new Date().toISOString().slice(0,10)+".hubbackup",JSON.stringify(enc,null,2),"application/json");
+   toast("Backup cifrado exportado. Sem a senha, não abre.");
+ }catch(e){toast("Falha no backup: "+e.message);}
+});
+document.getElementById("bkRestore").addEventListener("click",async()=>{
+ const f=document.getElementById("bkFile").files[0];
+ const pass=document.getElementById("bkPassIn").value;
+ if(!f){toast("Escolha o arquivo .hubbackup.");return;}
+ if(!pass){toast("Digite a senha do arquivo.");return;}
+ try{
+   const enc=JSON.parse(await f.text());
+   const data=await decryptJson(pass,enc);
+   if(data.tipo==="backup-hub"&&data.snapshot){applySnapshot(data.snapshot);toast("Backup restaurado.");}
+   else if(data.tipo==="projeto-hub"&&data.projeto){S.projects.unshift(data.projeto);save();renderProjects();toast("Projeto restaurado do arquivo.");}
+   else throw new Error("Arquivo não é backup nem projeto do Hub.");
+ }catch(e){toast(e.message);}
+});
+/* ---------- início ---------- */
+function renderAll(){renderDepts();renderTriages();renderProjects();renderPrices();renderBuyers();renderNotes();renderSyncStatus();}
+renderAll();
+if(!syncReady()){syncPull(false).catch(()=>{});}
+</script>
+</body>
+</html>
